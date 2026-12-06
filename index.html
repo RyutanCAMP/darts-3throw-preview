@@ -60,7 +60,7 @@ button{font:inherit;cursor:pointer}
 .row2 .btn{margin-top:10px}
 details{margin-top:12px;color:var(--muted);font-size:.8rem}
 details li{font-family:var(--mono)}
-.pop{animation:pop .45s ease-out}
+.pop{animation:pop .45s ease-out;transform-box:fill-box;transform-origin:center}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 .flow{display:none}
 @media (max-width:760px){
@@ -173,8 +173,8 @@ function dirName(p){
   return["右","右上","上","左上","左","左下","下","右下"][Math.round(a/45)%8];
 }
 function distMM(p){return Math.round(Math.hypot(p.x,p.y)*MM)}
-// approaching the centre (distance shrinking) at time t?
-function approaching(t){const a=posAt(t-8),b=posAt(t+8);return Math.hypot(b.x,b.y)<Math.hypot(a.x,a.y)}
+// nearest time the aim passes the exact centre: t_c = k*TY - OFFSET (k>=1)
+function centreTime(t){const k=Math.max(1,Math.round((t+OFFSET)/TY));return k*TY-OFFSET}
 
 // ---- Board drawing ----
 const svg=$("board");
@@ -219,7 +219,8 @@ function renderDots(){
 }
 function clearMarks(){marks.innerHTML=""}
 function addMark(p,i,hit){
-  const g=el("g",{transform:`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`},marks);
+  const outer=el("g",{transform:`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`},marks);
+  const g=el("g",{},outer);
   if(!reduced)g.setAttribute("class","pop");
   el("circle",{r:6.5,fill:hit?"#dcf689":"#ffffff",stroke:"#101716","stroke-width":2},g);
   const t=el("text",{y:3.6,"text-anchor":"middle","font-size":9,"font-weight":800,"font-family":"ui-monospace,monospace",fill:"#101716"},g);t.textContent=i+1;
@@ -248,7 +249,7 @@ function throwAt(eventTime){
   if(S.phase!=="throw"||S.lock||S.throws.length>=3)return;
   const t=Math.max(0,Math.round(eventTime-S.setStart)); // the instant of the press, not the next frame
   const p=posAt(t),zone=zoneAt(p),i=S.throws.length;
-  const th={t,p,zone,appr:approaching(t)};
+  const th={t,p,zone,tc:centreTime(t)};
   S.throws.push(th);S.history.push({set:S.set,dart:i+1,t,zone:zone.name});
   addMark(p,i,zone.bull);renderDots();
   const li=document.createElement("li");li.textContent=`${S.set===1?"練習":"挑戦"} ${i+1}投目：${(t/1000).toFixed(3)}秒 → ${zone.name}`;$("log").appendChild(li);
@@ -262,8 +263,8 @@ function throwAt(eventTime){
 function hintFor(th,label){
   if(th.zone.bull)return{main:`${label}はブル。同じタイミングでもう一度。`,sub:"照準が中央の輪に入った瞬間に押せていました。"};
   const dir=dirName(th.p),mm=distMM(th.p);
-  const timing=th.appr?"もう少し待って、照準が中央に来たときに押す":"もう少し早く、照準が中央に来たときに押す";
-  return{main:`${label}は${dir}に${mm}mm。次は${timing}。`,sub:th.appr?"押したとき、照準はまだ中央に向かう途中でした。":"押したとき、照準は中央を通り過ぎた後でした。"};
+  const early=th.t<th.tc,sec=(Math.abs(th.tc-th.t)/1000).toFixed(2);
+  return{main:`${label}は${dir}に${mm}mm。次は約${sec}秒${early?"遅く":"早く"}押す。`,sub:`照準が中央を通る${sec}秒${early?"前":"後"}に押していました。`};
 }
 function rowsInto(ul,throws,keyIndex){
   ul.innerHTML="";throws.forEach((th,i)=>{const li=document.createElement("li");if(i===keyIndex)li.className="key";
@@ -313,7 +314,7 @@ document.addEventListener("keydown",e=>{
 placeReticle(posAt(0)); // still before the start: no motion until the player presses START
 renderDots();
 // test hook (read-only helpers; no storage)
-window.__challenge={posAt,zoneAt,state:S,LOCK_MS,PHASE_GUARD,reduced};
+window.__challenge={posAt,zoneAt,centreTime,state:S,LOCK_MS,PHASE_GUARD,reduced};
 })();
 </script>
 </body>
