@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101716">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3投チャレンジ｜DARTS TRAINING LAB</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#101716;--panel:#17211f;--line:#344541;--text:#f1f5e9;--muted:#b6c5be;--accent:#dcf689;--good:#8ff0b0;--bad:#ff9d8a;--mono:ui-monospace,"Cascadia Mono",Menlo,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 92% 3%,#21332a,transparent 35rem),var(--bg);color:var(--text);font-family:system-ui,"Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.6;min-height:100vh;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.frame{width:min(100% - 32px,980px);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}
+.hd{min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:750 13px/1.2 var(--mono);letter-spacing:.06em;color:var(--text);text-decoration:none}
+.badge{border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700;white-space:nowrap}
+main{padding:18px 0 40px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stagebar{display:flex;gap:8px;align-items:center;margin-bottom:10px;font:700 .78rem/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
+.stagebar b{color:var(--accent)}
+h1{margin:0 0 6px;font-size:clamp(1.5rem,4.2vw,2.3rem);line-height:1.2;letter-spacing:-.03em}
+h2{margin:0 0 8px;font-size:1.1rem}
+p{margin:0}
+.lead{color:var(--muted)}
+.boardwrap{position:relative;aspect-ratio:1;width:100%;max-width:520px;margin:0 auto;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.boardwrap svg{width:100%;height:100%;display:block}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.dot{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 .72rem/1 var(--mono);color:var(--muted)}
+.dot.target{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.dot.hit{background:var(--accent);border-color:var(--accent);color:#19250e}
+.dot.out{background:#2a3632;color:var(--text)}
+.dot.now{box-shadow:0 0 0 3px rgba(220,246,137,.35)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;min-height:58px;border-radius:12px;border:1px solid var(--line);background:#22302c;color:var(--text);font-weight:750;font-size:1.05rem;padding:10px 16px;margin-top:12px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#19250e;font-size:1.2rem}
+.btn.throw{min-height:72px;font-size:1.35rem;letter-spacing:.04em}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.keys{color:var(--muted);font-size:.78rem;text-align:center;margin-top:6px}
+.goal{border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:700}
+.goal span{color:var(--accent)}
+.hint{background:#1d2a26;border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:1.05rem;font-weight:700}
+.hint small{display:block;font-weight:500;color:var(--muted);font-size:.85rem;margin-top:4px}
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.list li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 2px;font-size:.95rem}
+.list li b{font-family:var(--mono)}
+.list li.key{color:var(--accent)}
+.verdict{font:800 clamp(2.2rem,8vw,3.4rem)/1.05 system-ui,sans-serif;letter-spacing:-.02em;margin:4px 0 6px}
+.verdict.ok{color:var(--accent)}
+.verdict.ng{color:var(--bad)}
+.compare{font-weight:700;margin-top:6px}
+.note{color:var(--muted);font-size:.78rem;margin-top:14px}
+.toast{min-height:1.6em;text-align:center;font-weight:750;margin-top:8px;color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .btn{margin-top:10px}
+details{margin-top:12px;color:var(--muted);font-size:.8rem}
+details li{font-family:var(--mono)}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.flow{display:none}
+@media (max-width:760px){
+ .layout{grid-template-columns:1fr;gap:10px}.panel{padding:12px 14px}main{padding:8px 0 28px}
+ .hd{min-height:48px}
+ .boardwrap{width:min(100%,420px,max(210px,calc(100svh - 420px)))}
+ .stagebar{margin-bottom:4px}
+ .dots{margin-top:8px;gap:8px}.dot{width:38px;height:38px;font-size:.66rem}
+ .toast{margin-top:4px;min-height:1.4em;font-size:.92rem}
+ h1{font-size:1.45rem;margin-bottom:2px}
+ #vStart .list{display:none}
+ .flow{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;padding:0;margin:8px 0 0;font-size:.86rem;font-weight:700}
+ .flow li+li::before{content:"→ ";color:var(--accent)}
+ .btn{margin-top:10px}.btn.throw{min-height:64px}
+ .goal{margin-top:8px;padding:7px 10px}
+ .hint{margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="frame hd"><a class="brand" href="#" id="brand">DARTS TRAINING LAB</a><span class="badge" id="modeBadge">機材なし・ブラウザ練習</span></div></header>
+<main class="frame">
+  <div class="layout">
+    <section class="panel" aria-label="ボード">
+      <div class="stagebar"><span id="stageLabel">BULL CHALLENGE</span><b id="stageCount"></b></div>
+      <div class="boardwrap" id="boardWrap" role="img" aria-label="ダーツボードと動く照準"><svg id="board" viewBox="-200 -200 400 400" aria-hidden="true"></svg></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <!-- START -->
+      <div id="vStart">
+        <h1>3投チャレンジ</h1>
+        <p class="lead">動く照準がブルに重なった瞬間に投げる。</p>
+        <ol class="list" aria-label="遊び方">
+          <li><span>① 3投でタイミングをつかむ</span></li>
+          <li><span>② ヒントを見る</span></li>
+          <li><span>③ 次の3投で「2投目をブル」に挑戦</span></li>
+        </ol>
+        <ol class="flow" aria-hidden="true"><li>3投</li><li>ヒント</li><li>次の3投で2投目をブル</li></ol>
+        <button class="btn primary" id="startBtn" type="button">▶ スタート</button>
+        <p class="keys">タップ / クリック / Space・Enter で投げる</p>
+      </div>
+
+      <!-- THROWING -->
+      <div id="vThrow" hidden>
+        <h2 id="throwTitle">練習の3投</h2>
+        <p class="lead" id="throwLead">照準がブルに重なった瞬間に押す。</p>
+        <div class="goal" id="throwGoal" hidden>目標：<span>2投目をブルに入れる</span></div>
+        <button class="btn primary throw" id="throwBtn" type="button">投げる</button>
+        <p class="keys">ボードをタップ、または Space・Enter でも投げられます</p>
+      </div>
+
+      <!-- HINT -->
+      <div id="vHint" hidden>
+        <h2>最初の3投</h2>
+        <ul class="list" id="hintList"></ul>
+        <div class="hint" id="hintText"></div>
+        <div class="goal">次の目標：<span>2投目をブルに入れる</span></div>
+        <button class="btn primary" id="nextBtn" type="button">次の3投に挑戦 →</button>
+      </div>
+
+      <!-- RESULT -->
+      <div id="vResult" hidden>
+        <p class="lead">2投目をブルに</p>
+        <div class="verdict" id="verdict"></div>
+        <p class="compare" id="compare"></p>
+        <ul class="list" id="resultList"></ul>
+        <div class="hint" id="resultHint"></div>
+        <div class="row2">
+          <button class="btn primary" id="retryBtn" type="button">もう一度挑戦</button>
+          <button class="btn" id="resetBtn" type="button">最初から</button>
+        </div>
+      </div>
+
+      <details id="logBox"><summary>投げた時刻（再現用）</summary><ol id="log"></ol></details>
+      <p class="note">機材なし・ブラウザ練習です。結果はこのページを開いている間だけ表示し、保存しません。実物のダーツの記録・手入力・練習履歴・分析には入りません。3投の結果なので、上達の判定ではありません。</p>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id);
+const SVGNS="http://www.w3.org/2000/svg";
+// ---- Board geometry (units match DARTS TRAINING LAB contest edition; 185 units = 170 mm double ring) ----
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const R={IB:7,OB:17,SI:100,T:113,SO:172,D:185};
+const MM=170/185;
+// ---- Aim path: deterministic. Same press time (ms since the set started) => same landing. No random. ----
+const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SLOW=reduced?1.5:1;               // calmer sweep when the user asks for less motion
+const TX=2200*SLOW,TY=3300*SLOW,AX=58,AY=52,OFFSET=990*SLOW; // passes the centre every TY ms
+function posAt(t){const u=t+OFFSET;return{x:AX*Math.sin(2*Math.PI*u/TX),y:AY*Math.sin(2*Math.PI*u/TY)}}
+function zoneAt(p){
+  const r=Math.hypot(p.x,p.y);
+  if(r<=R.IB)return{key:"IB",name:"内ブル",bull:true};
+  if(r<=R.OB)return{key:"OB",name:"外ブル",bull:true};
+  if(r>R.D)return{key:"MISS",name:"ボード外",bull:false};
+  let ang=Math.atan2(p.x,-p.y)*180/Math.PI; if(ang<0)ang+=360;
+  const num=ORDER[Math.floor(((ang+9)%360)/18)];
+  const ring=r<=R.SI?"内側シングル":r<=R.T?"トリプル":r<=R.SO?"外側シングル":"ダブル";
+  return{key:ring+num,name:ring+" "+num,bull:false};
+}
+function dirName(p){
+  if(Math.hypot(p.x,p.y)<=R.OB)return"";
+  const a=(Math.atan2(-p.y,p.x)*180/Math.PI+360)%360; // 0=右, 90=上
+  return["右","右上","上","左上","左","左下","下","右下"][Math.round(a/45)%8];
+}
+function distMM(p){return Math.round(Math.hypot(p.x,p.y)*MM)}
+// approaching the centre (distance shrinking) at time t?
+function approaching(t){const a=posAt(t-8),b=posAt(t+8);return Math.hypot(b.x,b.y)<Math.hypot(a.x,a.y)}
+
+// ---- Board drawing ----
+const svg=$("board");
+function el(name,attrs,parent){const e=document.createElementNS(SVGNS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+function arc(r0,r1,a0,a1){const p=(r,a)=>[(r*Math.sin(a*Math.PI/180)).toFixed(2),(-r*Math.cos(a*Math.PI/180)).toFixed(2)];const[a,b]=p(r1,a0),[c,d]=p(r1,a1),[e,f]=p(r0,a1),[g,h]=p(r0,a0);return`M${a} ${b}A${r1} ${r1} 0 0 1 ${c} ${d}L${e} ${f}A${r0} ${r0} 0 0 0 ${g} ${h}Z`}
+function drawBoard(){
+  el("circle",{r:199,fill:"#0b100f",stroke:"#344541","stroke-width":1});
+  ORDER.forEach((n,i)=>{const a0=i*18-9,a1=a0+18,even=i%2===0;
+    el("path",{d:arc(R.OB,R.SI,a0,a1),fill:even?"#1d2725":"#e9e4cf"});
+    el("path",{d:arc(R.SI,R.T,a0,a1),fill:even?"#3f6e3a":"#a8463b"});
+    el("path",{d:arc(R.T,R.SO,a0,a1),fill:even?"#1d2725":"#e9e4cf"});
+    el("path",{d:arc(R.SO,R.D,a0,a1),fill:even?"#3f6e3a":"#a8463b"});
+    const t=el("text",{x:(192*Math.sin(i*18*Math.PI/180)).toFixed(1),y:(-192*Math.cos(i*18*Math.PI/180)+4).toFixed(1),"text-anchor":"middle","font-size":11,"font-family":"ui-monospace,monospace",fill:"#b6c5be"});t.textContent=n;});
+  el("circle",{r:R.OB,fill:"#3f6e3a"});
+  el("circle",{r:R.IB,fill:"#a8463b"});
+  el("circle",{r:R.OB+3,fill:"none",stroke:"#dcf689","stroke-width":1.5,"stroke-dasharray":"4 3",opacity:.9});
+}
+drawBoard();
+const marks=el("g",{});
+const reticle=el("g",{id:"reticle"});
+el("circle",{r:13,fill:"none",stroke:"#dcf689","stroke-width":2.5},reticle);
+el("line",{x1:-22,y1:0,x2:-6,y2:0,stroke:"#dcf689","stroke-width":2.5},reticle);
+el("line",{x1:6,y1:0,x2:22,y2:0,stroke:"#dcf689","stroke-width":2.5},reticle);
+el("line",{x1:0,y1:-22,x2:0,y2:-6,stroke:"#dcf689","stroke-width":2.5},reticle);
+el("line",{x1:0,y1:6,x2:0,y2:22,stroke:"#dcf689","stroke-width":2.5},reticle);
+el("circle",{r:2,fill:"#dcf689"},reticle);
+function placeReticle(p){reticle.setAttribute("transform",`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`)}
+
+// ---- State (memory only; nothing is written to storage) ----
+const S={phase:"start",set:0,setStart:0,throws:[],practice:null,lastChallenge:null,lock:false,raf:0,phaseAt:-1e9,history:[]};
+const LOCK_MS=380;    // one press = one dart; extra presses during this window are ignored
+const PHASE_GUARD=450;// mashing does not skip the hint/result screens
+function show(view){["vStart","vThrow","vHint","vResult"].forEach(v=>$(v).hidden=v!==view)}
+function toast(t){$("toast").textContent=t}
+function renderDots(){
+  const d=$("dots");d.innerHTML="";
+  for(let i=0;i<3;i++){const b=document.createElement("div");b.className="dot";const th=S.throws[i];
+    if(S.set===2&&i===1&&!th)b.classList.add("target");
+    if(th){b.classList.add(th.zone.bull?"hit":"out");b.textContent=th.zone.bull?"BULL":distMM(th.p)+"mm"}else b.textContent=(i+1)+"投";
+    if(S.phase==="throw"&&i===S.throws.length)b.classList.add("now");
+    d.appendChild(b)}
+}
+function clearMarks(){marks.innerHTML=""}
+function addMark(p,i,hit){
+  const g=el("g",{transform:`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`},marks);
+  if(!reduced)g.setAttribute("class","pop");
+  el("circle",{r:6.5,fill:hit?"#dcf689":"#ffffff",stroke:"#101716","stroke-width":2},g);
+  const t=el("text",{y:3.6,"text-anchor":"middle","font-size":9,"font-weight":800,"font-family":"ui-monospace,monospace",fill:"#101716"},g);t.textContent=i+1;
+}
+function loop(){
+  if(S.phase!=="throw")return;
+  placeReticle(posAt(performance.now()-S.setStart));
+  S.raf=requestAnimationFrame(loop);
+}
+function startSet(n){
+  S.set=n;S.throws=[];S.phase="throw";S.lock=false;clearMarks();
+  $("stageLabel").textContent=n===1?"PRACTICE":"CHALLENGE";
+  $("throwTitle").textContent=n===1?"練習の3投":"挑戦の3投";
+  $("throwLead").textContent=n===1?"照準がブルに重なった瞬間に押す。":"ヒントを思い出して。";
+  $("throwGoal").hidden=n!==2;
+  show("vThrow");renderDots();updateCount();toast("");
+  S.setStart=performance.now();S.phaseAt=S.setStart;
+  cancelAnimationFrame(S.raf);loop();
+  $("throwBtn").disabled=false;$("throwBtn").focus({preventScroll:true});
+  if(narrow())window.scrollTo(0,0); // keep the board and the throw button on one screen
+}
+function narrow(){return window.matchMedia("(max-width:760px)").matches}
+function revealPanel(id){if(narrow()){const r=$(id).getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*0.6)window.scrollBy(0,r.top-60)}}
+function updateCount(){$("stageCount").textContent=S.phase==="throw"?`${Math.min(S.throws.length+1,3)} / 3`:""}
+function throwAt(eventTime){
+  if(S.phase!=="throw"||S.lock||S.throws.length>=3)return;
+  const t=Math.max(0,Math.round(eventTime-S.setStart)); // the instant of the press, not the next frame
+  const p=posAt(t),zone=zoneAt(p),i=S.throws.length;
+  const th={t,p,zone,appr:approaching(t)};
+  S.throws.push(th);S.history.push({set:S.set,dart:i+1,t,zone:zone.name});
+  addMark(p,i,zone.bull);renderDots();
+  const li=document.createElement("li");li.textContent=`${S.set===1?"練習":"挑戦"} ${i+1}投目：${(t/1000).toFixed(3)}秒 → ${zone.name}`;$("log").appendChild(li);
+  toast(zone.bull?`${i+1}投目 ${zone.name}！`:`${i+1}投目 ${zone.name}（中心から${distMM(p)}mm）`);
+  S.lock=true;$("throwBtn").disabled=true;
+  setTimeout(()=>{
+    if(S.throws.length>=3){finishSet();return}
+    S.lock=false;$("throwBtn").disabled=false;$("throwBtn").focus({preventScroll:true});updateCount();renderDots();
+  },LOCK_MS);
+}
+function hintFor(th,label){
+  if(th.zone.bull)return{main:`${label}はブル。同じタイミングでもう一度。`,sub:"照準が中央の輪に入った瞬間に押せていました。"};
+  const dir=dirName(th.p),mm=distMM(th.p);
+  const timing=th.appr?"もう少し待って、照準が中央に来たときに押す":"もう少し早く、照準が中央に来たときに押す";
+  return{main:`${label}は${dir}に${mm}mm。次は${timing}。`,sub:th.appr?"押したとき、照準はまだ中央に向かう途中でした。":"押したとき、照準は中央を通り過ぎた後でした。"};
+}
+function rowsInto(ul,throws,keyIndex){
+  ul.innerHTML="";throws.forEach((th,i)=>{const li=document.createElement("li");if(i===keyIndex)li.className="key";
+    li.innerHTML=`<span>${i+1}投目　${th.zone.name}</span><b>${th.zone.bull?"BULL":distMM(th.p)+"mm"}</b>`;ul.appendChild(li)});
+}
+function finishSet(){
+  cancelAnimationFrame(S.raf);S.phase=S.set===1?"hint":"result";S.phaseAt=performance.now();updateCount();renderDots();
+  if(S.set===1){
+    S.practice=S.throws.slice();
+    rowsInto($("hintList"),S.practice,1);
+    const h=hintFor(S.practice[1],"2投目");
+    $("hintText").innerHTML=`${h.main}<small>${h.sub}</small>`;
+    show("vHint");toast("");$("nextBtn").focus({preventScroll:true});revealPanel("vHint");
+  }else{
+    const cur=S.throws.slice(),d2=cur[1],ok=d2.zone.bull;
+    const prev=S.lastChallenge?S.lastChallenge[1]:S.practice[1];
+    const prevLabel=S.lastChallenge?"前回の挑戦":"練習";
+    $("verdict").textContent=ok?"成功！":"未達";
+    $("verdict").className="verdict "+(ok?"ok":"ng")+(reduced?"":" pop");
+    const a=distMM(prev.p),b=distMM(d2.p);
+    $("compare").textContent=`2投目の中心からの距離：${prevLabel} ${a}mm → 今回 ${b}mm（${b<a?"前回より中心に近い":b>a?"前回より中心から遠い":"前回と同じ"}）`;
+    rowsInto($("resultList"),cur,1);
+    const h=hintFor(d2,"今回の2投目");
+    $("resultHint").innerHTML=`${h.main}<small>${h.sub}</small>`;
+    S.lastChallenge=cur;
+    show("vResult");toast(ok?"2投目 BULL！":"");$("retryBtn").focus({preventScroll:true});revealPanel("vResult");
+  }
+}
+function guarded(fn){return e=>{if(performance.now()-S.phaseAt<PHASE_GUARD)return;fn(e)}}
+function reset(){cancelAnimationFrame(S.raf);S.phase="start";S.set=0;S.throws=[];S.practice=null;S.lastChallenge=null;S.phaseAt=performance.now();clearMarks();placeReticle(posAt(0));$("stageLabel").textContent="BULL CHALLENGE";show("vStart");window.scrollTo(0,0);renderDots();updateCount();toast("");$("log").innerHTML="";$("startBtn").focus({preventScroll:true})}
+
+// ---- Input ----
+$("startBtn").addEventListener("click",guarded(()=>startSet(1)));
+$("nextBtn").addEventListener("click",guarded(()=>startSet(2)));
+$("retryBtn").addEventListener("click",guarded(()=>startSet(2)));
+$("resetBtn").addEventListener("click",guarded(reset));
+$("brand").addEventListener("click",e=>{e.preventDefault();reset()});
+const tb=$("throwBtn");
+tb.addEventListener("pointerdown",e=>{if(e.button>0)return;e.preventDefault();throwAt(e.timeStamp)});
+tb.addEventListener("click",e=>{if(e.detail===0)throwAt(performance.now())}); // screen readers / assistive click
+$("boardWrap").addEventListener("pointerdown",e=>{if(S.phase!=="throw"||e.button>0)return;e.preventDefault();throwAt(e.timeStamp)});
+document.addEventListener("keydown",e=>{
+  if(S.phase!=="throw")return;
+  if(e.key===" "||e.key==="Enter"||e.code==="Space"){e.preventDefault();if(!e.repeat)throwAt(e.timeStamp)}
+});
+
+placeReticle(posAt(0)); // still before the start: no motion until the player presses START
+renderDots();
+// test hook (read-only helpers; no storage)
+window.__challenge={posAt,zoneAt,state:S,LOCK_MS,PHASE_GUARD,reduced};
+})();
+</script>
+</body>
+</html>
